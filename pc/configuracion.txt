@@ -1,0 +1,3 @@
+PORTAL=https://TU-PORTAL.vercel.app
+CLAVE=el mismo texto de EXCEL_PC_SECRETO
+EXCEL=C:\Users\TU-USUARIO\OneDrive\Control_Horario_Bultos_Expedidos.xlsx

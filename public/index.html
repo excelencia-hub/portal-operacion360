@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Operación 360 RANSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/css/portal.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="mark">RANSA</span><h1>Operación 360</h1></div>
+      <div class="actions">
+        <button class="btn-sync" id="btn-salir" type="button">Salir</button>
+        <button class="btn-sync" id="btn-sync" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg><span id="btn-sync-l">Actualizar desde OneDrive</span></button>
+        <input type="file" id="file-in" accept=".xlsx,.xlsm" hidden>
+        <button class="btn-up" id="btn-up" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span id="btn-up-l">Subir Excel</span></button>
+      </div>
+    </div>
+    <div class="meta"><span class="live off" id="live"><i></i><span id="live-l">Conectando…</span></span><label class="f-dia" id="f-dia-w" hidden><span>Fecha</span><select id="f-dia" aria-label="Fecha a ver"><option value="">Hoy · en vivo</option></select></label><span id="upd">Esperando datos</span><span class="src" id="src" hidden></span></div>
+    <p class="lede" id="lede">Sube el Excel de control horario y aquí aparece la productividad por turno, la ocupación de canales, las reposiciones y el headcount.</p>
+    <div class="kpis" id="kpis">
+      <div class="kpi" id="kpi-diurno"><svg class="ring" viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24"/></svg><div class="txt"><span class="k">Turno Diurno</span><span class="v num">—</span><span class="d"></span></div></div>
+      <div class="kpi" id="kpi-mixto"><svg class="ring" viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24"/></svg><div class="txt"><span class="k">Turno Mixto</span><span class="v num">—</span><span class="d"></span></div></div>
+      <div class="kpi" id="kpi-nocturno"><svg class="ring" viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24"/></svg><div class="txt"><span class="k">Turno Nocturno</span><span class="v num">—</span><span class="d"></span></div></div>
+      <div class="kpi" id="kpi-hc"><svg class="ring" viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24"/></svg><div class="txt"><span class="k">Personal vs ideal</span><span class="v num">—</span><span class="d"></span></div></div>
+      <div class="kpi" id="kpi-piso"><svg class="ring" viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24"/></svg><div class="txt"><span class="k">Ocupación del piso</span><span class="v num">—</span><span class="d"></span></div></div>
+      <div class="kpi" id="kpi-repos"><svg class="ring" viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24"/></svg><div class="txt"><span class="k">Horas críticas repos</span><span class="v num">—</span><span class="d"></span></div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabsbar" aria-label="Secciones"><div class="wrap"><div class="tabs" role="tablist" id="tabs">
+  <button class="tab on" role="tab" data-tab="resumen" aria-selected="true">Resumen</button>
+  <button class="tab" role="tab" data-tab="productividad" aria-selected="false">Productividad</button>
+  <button class="tab" role="tab" data-tab="personal" aria-selected="false">Personal</button>
+  <button class="tab" role="tab" data-tab="piso" aria-selected="false">Canales y ocupación</button>
+  <button class="tab" role="tab" data-tab="reposiciones" aria-selected="false">Reposiciones</button>
+  <button class="tab" role="tab" data-tab="picking" aria-selected="false">Picking</button>
+  <button class="tab" role="tab" data-tab="exphora" aria-selected="false">Expedicionarios</button>
+  <button class="tab" role="tab" data-tab="montas" aria-selected="false">Montacarguistas</button>
+</div></div></nav>
+
+<main class="wrap" id="main">
+  <div class="onboard" id="onboard" hidden>
+    <h2>Todavía no hay datos cargados</h2>
+    <ol class="steps"><li>Presiona <b>Subir Excel</b> (o arrastra el archivo a esta página).</li><li>Elige el Excel de control horario de bultos, el mismo que llenan los supervisores.</li><li>El tablero se arma solo y todo tu equipo ve la misma versión al instante.</li></ol>
+  </div>
+
+  <section class="panel" id="resumen" data-panel="resumen">
+    <div class="card" id="c-mapa">
+      <div class="card-h"><div><h2>Cumplimiento por día y turno</h2><p class="sub">Real ÷ meta de las horas con dato capturado. Pasa el cursor para ver el detalle.</p></div>
+        <div class="legend"><span><i style="background:var(--ok)"></i><span id="ley-verde">95% o más</span></span><span><i style="background:var(--warn)"></i><span id="ley-ama">80–95%</span></span><span><i style="background:var(--bad)"></i><span id="ley-roja">Menos de 80%</span></span><span><i style="background:var(--empty)"></i>Sin registro</span></div></div>
+      <div class="chart s" id="ch-heat-semana"></div>
+    </div>
+    <div class="g2">
+      <div class="card" id="c-debiles"><h2>Las 8 horas más débiles</h2><p class="sub">Menor cumplimiento promedio de la semana, para atacar primero.</p><div class="chart" id="ch-debiles"></div></div>
+      <div class="card" id="c-evol"><h2>Evolución entre cargas</h2><p class="sub">Cumplimiento por turno cada vez que cambia el Excel.</p>
+        <div class="legend"><span><i style="background:var(--t-diurno)"></i>Diurno</span><span><i style="background:var(--t-mixto)"></i>Mixto</span><span><i style="background:var(--t-nocturno)"></i>Nocturno</span></div>
+        <div class="chart" id="ch-evol"></div></div>
+    </div>
+    <div class="card" id="c-foto"><div class="card-h"><div><h2>Foto rápida de canales, reposiciones y personal</h2><p class="sub">Lo que hay que mirar antes de arrancar el turno.</p></div></div><div class="minis" id="foto-minis"></div></div>
+  </section>
+
+  <section class="panel" id="productividad" data-panel="productividad" hidden>
+    <div class="card"><div class="card-h"><div><h2>Hora a hora: bultos reales</h2><p class="sub">Cada celda trae los bultos reales de esa hora y la columna Total lo que lleva el turno ese día; el color es el cumplimiento contra la meta. En gris, horas sin captura. El tooltip trae meta, afectación y comentario.</p></div>
+      <div class="seg" id="seg-turno" role="group" aria-label="Turno"><button data-t="Diurno" class="on"><span class="dot" style="background:var(--t-diurno)"></span>Diurno</button><button data-t="Mixto"><span class="dot" style="background:var(--t-mixto)"></span>Mixto</button><button data-t="Nocturno"><span class="dot" style="background:var(--t-nocturno)"></span>Nocturno</button></div></div>
+      <div class="chart" id="ch-heat-hora"></div></div>
+    <div class="g2">
+      <div class="card"><h2>Bultos por día vs meta</h2><p class="sub">Barra: real del turno. Línea: meta de las horas capturadas.</p><div class="chart" id="ch-bar-dia"></div></div>
+      <div class="card"><h2>Perfil de la hora</h2><p class="sub">Cumplimiento promedio de cada hora del turno. La línea punteada es el 100%.</p><div class="chart" id="ch-bar-hora"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="personal" data-panel="personal" hidden>
+    <div class="minis" id="hc-minis"></div>
+    <div class="card"><div class="card-h"><div><h2>Personal día a día por turno</h2><p class="sub">Presentes por puesto según el formato de entrega de cada turno; el color compara contra el ideal. En gris, puestos sin captura. El tooltip trae ideal, faltante y comentario.</p></div>
+      <div class="seg" id="seg-hc" role="group" aria-label="Turno del personal"><button data-t="Diurno" class="on"><span class="dot" style="background:var(--t-diurno)"></span>Diurno</button><button data-t="Mixto"><span class="dot" style="background:var(--t-mixto)"></span>Mixto</button><button data-t="Nocturno"><span class="dot" style="background:var(--t-nocturno)"></span>Nocturno</button></div></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Completo</span><span><i style="background:var(--warn)"></i>85–99% del ideal</span><span><i style="background:var(--bad)"></i>Menos del 85%</span><span><i style="background:var(--empty)"></i>Sin captura</span></div>
+      <div class="chart" id="ch-heat-hc"></div></div>
+    <div class="g2">
+      <div class="card"><h2>Personal presente por día</h2><p class="sub">Suma de puestos del formato de cada turno. Punteada: ideal.</p>
+        <div class="legend"><span><i style="background:var(--t-diurno)"></i>Diurno</span><span><i style="background:var(--t-mixto)"></i>Mixto</span><span><i style="background:var(--t-nocturno)"></i>Nocturno</span></div>
+        <div class="chart" id="ch-hc-dia"></div></div>
+      <div class="card"><h2>¿Dónde falta gente?</h2><p class="sub">Faltante promedio por puesto (ideal − presentes), todos los turnos.</p><div class="chart" id="ch-hc-gap"></div></div>
+    </div>
+    <div class="card"><h2>Brecha por puesto y turno</h2><div class="tw"><table class="t"><thead><tr><th>Puesto</th><th class="n">Ideal</th><th class="n">Diurno</th><th class="n">Mixto</th><th class="n">Nocturno</th><th class="n">Faltan (prom.)</th></tr></thead><tbody id="tb-brecha"></tbody></table></div></div>
+    <div class="card"><h2>Plantilla planificada (hoja Head Count)</h2><div class="tw"><table class="t"><thead><tr><th>Puesto</th><th class="n">Diurno Ransa</th><th class="n">Diurno terceros</th><th class="n">Mixto Ransa</th><th class="n">Mixto terceros</th><th class="n">Nocturno Ransa</th><th class="n">Nocturno terceros</th></tr></thead><tbody id="tb-plan"></tbody></table></div></div>
+  </section>
+
+  <section class="panel" id="piso" data-panel="piso" hidden>
+    <div class="minis" id="piso-minis"></div>
+    <div class="card"><div class="card-h"><div><h2>Mapa de canales</h2><p class="sub" id="piso-sub">Cada cuadro es un canal: número, bultos/capacidad y tienda.</p></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Hasta 70%</span><span><i style="background:var(--warn)"></i>70–100%</span><span><i style="background:var(--bad)"></i>Sobre capacidad</span><span><i style="background:var(--empty)"></i>Libre</span></div></div>
+      <div class="canales" id="canales"></div></div>
+    <div class="g2">
+      <div class="card"><h2>Bultos en piso por tienda</h2><p class="sub">Rojo: la tienda supera la capacidad de sus canales.</p><div class="chart" id="ch-tiendas"></div></div>
+      <div class="card"><h2>Carga operativa al recibir turno</h2><div class="tw"><table class="t"><thead><tr><th>Turno</th><th>Día</th><th class="n">Tiendas</th><th class="n">Canales ocup.</th><th class="n">Canales libres</th><th class="n">Pasillos ocup.</th></tr></thead><tbody id="tb-carga"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="reposiciones" data-panel="reposiciones" hidden>
+    <div class="minis" id="rp-minis"></div>
+    <div class="card"><div class="card-h"><div><h2>Reposiciones hora a hora</h2><p class="sub" id="rp-sub">Hoja CONTROL REPOS. La línea punteada es el límite crítico.</p></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Normal</span><span><i style="background:var(--warn)"></i>Atención</span><span><i style="background:var(--bad)"></i>Crítico</span></div></div>
+      <div class="chart" id="ch-repos"></div></div>
+    <div class="card"><h2>Detalle por hora</h2><p class="sub">Solo horas con reposiciones capturadas.</p><div class="tw"><table class="t"><thead><tr><th>Hora</th><th class="n">Reposiciones</th><th>Estado</th><th>Acción sugerida</th></tr></thead><tbody id="tb-repos"></tbody></table></div></div>
+  </section>
+
+  <section class="panel" id="picking" data-panel="picking" hidden>
+    <div class="card"><div class="card-h"><div><h2>Productividad de picking por picker</h2><p class="sub" id="pk-sub">Bultos por picker y hora (hojas PRODUCTIVIDAD DE PICKING). El color es el cumplimiento contra la meta de <span data-p="metaPicking">120</span> bultos por picker por hora.</p></div>
+      <div class="seg" id="seg-pk" role="group" aria-label="Turno de picking"><button data-t="Diurno" class="on"><span class="dot" style="background:var(--t-diurno)"></span>Diurno</button><button data-t="Mixto"><span class="dot" style="background:var(--t-mixto)"></span>Mixto</button><button data-t="Nocturno"><span class="dot" style="background:var(--t-nocturno)"></span>Nocturno</button></div></div>
+      <div class="seg pk-dias" id="seg-pk-dia" role="group" aria-label="Día"></div>
+      <div class="minis" id="pk-minis"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i><span id="pk-verde"></span></span><span><i style="background:var(--warn)"></i><span id="pk-ama"></span></span><span><i style="background:var(--bad)"></i><span id="pk-roja"></span></span></div>
+      <div class="chart" id="ch-heat-pk"></div></div>
+    <div class="card"><h2>Ranking de la semana</h2><p class="sub">Total de bultos de cada picker en el turno, sumando todos los días capturados. El color es su cumplimiento contra <span data-p="metaPicking">120</span> bultos por hora.</p><div class="chart" id="ch-pk-rank"></div></div>
+  </section>
+
+  <section class="panel" id="montas" data-panel="montas" hidden>
+    <div class="card"><div class="card-h"><div><h2>Productividad de montacarguistas</h2><p class="sub" id="mt-sub">Movimientos por montacarguista y hora (hojas PRODUCTIVIDAD MONTAS).</p></div>
+      <div class="seg" id="seg-mt" role="group" aria-label="Turno de montacarguistas"><button data-t="Diurno" class="on"><span class="dot" style="background:var(--t-diurno)"></span>Diurno</button><button data-t="Mixto"><span class="dot" style="background:var(--t-mixto)"></span>Mixto</button><button data-t="Nocturno"><span class="dot" style="background:var(--t-nocturno)"></span>Nocturno</button></div></div>
+      <div class="seg pk-dias" id="seg-mt-dia" role="group" aria-label="Día"></div>
+      <div class="minis" id="mt-minis"></div>
+      <div class="legend" id="mt-legend"></div>
+      <div class="chart" id="ch-heat-mt"></div></div>
+    <div class="card"><h2>Ranking de la semana</h2><p class="sub" id="mt-rank-sub">Total de cada montacarguista en el turno, sumando todos los días capturados.</p><div class="chart" id="ch-mt-rank"></div></div>
+  </section>
+
+  <section class="panel" id="exphora" data-panel="exphora" hidden>
+    <div class="card"><div class="card-h"><div><h2>Productividad de expedición por hora</h2><p class="sub" id="ex-sub">Bultos por pareja y hora (hoja EXPEDICIÓN 2). El color es el cumplimiento contra la meta de 140 bultos por persona por hora.</p></div>
+      <div class="seg" id="seg-ex" role="group" aria-label="Turno de expedición"><button data-t="Diurno" class="on"><span class="dot" style="background:var(--t-diurno)"></span>Diurno</button><button data-t="Mixto"><span class="dot" style="background:var(--t-mixto)"></span>Mixto</button><button data-t="Nocturno"><span class="dot" style="background:var(--t-nocturno)"></span>Nocturno</button></div></div>
+      <div class="seg pk-dias" id="seg-ex-dia" role="group" aria-label="Día"></div>
+      <div class="minis" id="ex-minis"></div>
+      <div class="legend" id="ex-legend"></div>
+      <div class="chart" id="ch-heat-ex"></div>
+      <p class="sub" id="ex-nota"></p></div>
+    <div class="card"><h2>Ranking de la semana</h2><p class="sub" id="ex-rank-sub">Total de bultos de cada expedicionario en el turno, sumando los días guardados de la semana. El color es su promedio contra 140 bultos por hora.</p><div class="chart" id="ch-ex-rank"></div></div>
+  </section>
+
+  <details class="notes" id="notas"><summary>Cómo se leen estos datos</summary>
+    <ul class="steps">
+      <li>Cumplimiento = bultos reales ÷ meta de la hora. Solo cuentan las horas con un real capturado; una hora en blanco no se toma como cero.</li>
+      <li>Los formatos Diurno, Mixto y Nocturno pueden ser de semanas distintas, por eso se comparan por día de la semana.</li>
+      <li>Reposiciones: normal hasta la mitad del límite, atención hasta el límite y crítico arriba del límite que tenga la hoja CONTROL REPOS (hoy 100). Una hora en blanco se toma como no capturada.</li>
+      <li>El portal lee solo el Excel en línea; también se puede subir a mano. Hay que mantener los nombres de las hojas (DIURNO NUEVO, MIXTO NUEVO, NOCTURNO NUEVO, Ocupación Actual, CONTROL REPOS y Head Count).</li>
+      <li id="avisos-li" hidden></li>
+    </ul>
+  </details>
+</main>
+<div class="tip" id="tip" hidden></div>
+<div class="drop" id="drop" hidden>Suelta el Excel para actualizar</div>
+<div class="toast" id="toast" hidden></div>
+<script src="/vendor/d3.min.js"></script>
+<script src="/js/parametros.js"></script>
+<script src="/js/calculos.js"></script>
+<script src="/js/conexion.js"></script>
+<script src="/js/portal.js"></script>
+</body>
+</html>

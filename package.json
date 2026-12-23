@@ -1,0 +1,17 @@
+{
+  "name": "portal-bodega",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "preparar": "node herramientas/preparar.js",
+    "verificar": "node herramientas/verificar.js",
+    "local": "node pruebas/servidor-local.js",
+    "prueba": "node --test pruebas/fechas.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "xlsx": "0.18.5"
+  }
+}
