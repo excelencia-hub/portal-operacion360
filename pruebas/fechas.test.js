@@ -5,6 +5,11 @@ test('el día de operación cambia a las 6:00', () => {
   assert.equal(F.fechaOperacion(gt('2026-12-23T05:59:00')), '2026-12-22');
   assert.equal(F.fechaOperacion(gt('2026-12-23T06:00:00')), '2026-12-23');
 });
+test('el tablero se cierra a las 7:00', () => {
+  assert.equal(F.fechaTablero(gt('2026-12-23T06:59:00')), '2026-12-22');
+  assert.equal(F.fechaTablero(gt('2026-12-23T07:00:00')), '2026-12-23');
+  assert.equal(F.cierreDe('2026-12-22'), gt('2026-12-23T07:00:00'));
+});
 test('día de la semana a fecha', () => { // martes 22
   assert.equal(F.fechaDeDiaSemana(2, '2026-12-22'), '2026-12-22');
   assert.equal(F.fechaDeDiaSemana(1, '2026-12-22'), '2026-12-21');

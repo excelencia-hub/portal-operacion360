@@ -21,7 +21,7 @@ create table if not exists estado (
 );
 insert into estado (id) values (1) on conflict do nothing;
 
--- Histórico: el tablero completo de cada día de operación (6:00 a 6:00).
+-- Histórico: el tablero completo de cada día de operación (cierra a las 7:00 a. m.).
 create table if not exists dias (
   fecha date primary key,
   at timestamptz not null,

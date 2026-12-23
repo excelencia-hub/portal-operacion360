@@ -15,8 +15,9 @@ const bien = (t) => console.log('  OK    ' + t), mal = (t) => { console.log('  F
   try {
     for (const t of ['estado', 'dias', 'horas', 'lecturas', 'expedicion_dia', 'personal_dia', 'canales_dia', 'conexion', 'actividad']) await ok(base().from(t).select('*').limit(1));
     if (!(await ok(base().from('estado').select('id'))).length) throw new Error('la tabla estado está vacía');
+    await ok(base().rpc('bloques_guardados', { desde: '2100-01-01' }));
     bien('Supabase: conexión y tablas');
-  } catch (x) { return mal(`Supabase (${x.message}). Revisa la dirección, la clave y que hayas corrido supabase/1-tablas.sql`); }
+  } catch (x) { return mal(`Supabase (${x.message}). Revisa la dirección, la clave y que hayas corrido supabase/1-tablas.sql y 3-actualizacion.sql`); }
   const u = await ok(base().from('usuarios').select('correo, rol'));
   if (u.some((x) => x.rol === 'editor')) bien(`Usuarios con permiso: ${u.length}`); else mal('un usuario editor en la tabla usuarios (LEEME, parte 1)');
   const fuente = require('../lib/fuente');

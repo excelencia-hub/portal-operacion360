@@ -1,13 +1,12 @@
 // Pantallas del portal: pestañas, gráficas y tablas.
 (() => {
   const SECCIONES = ['prod_turno', 'headcount_turno', 'carga_turno', 'canales', 'hc_plan', 'reposiciones', 'picking', 'exp_hora', 'montas'];
-  const P_ = window.PARAMETROS, calc = window.calc;
+  const P_ = window.PARAMETROS, { calc, unirParejas } = window;
   const META_MT = P_.metaMontacargas; // movimientos por montacarguista por hora (meta mínima)
   const UNI_MT = 'movimientos';
   const META_EX = P_.metaExpedicion; // bultos por expedicionario por hora
-  const mezclaEx = (a, b) => { const m = new Map(); for (const r of a || []) m.set(r.turno + '|' + r.usuario, r); for (const r of b || []) m.set(r.turno + '|' + r.usuario, r); return [...m.values()]; };
-  // día de operación: hasta las 6:00 cuenta como el día anterior (el nocturno termina a las 6:00)
-  const fechaOp = (t = Date.now()) => { const d = new Date(t - 6 * 3600e3); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // día del tablero: hasta la hora de cierre cuenta como el día anterior
+  const fechaOp = (t = Date.now()) => { const d = new Date(t - P_.horaCierre * 3600e3); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const diasIdx = {}, diaDocs = {}; let vista = null, vistaMeta = null, vistaPend = 0;
   const expDocs = {}; // expedición guardada por día: { 'AAAA-MM-DD': { rows } }
   let expVista = {}; // lo mismo, para el día guardado que se está viendo
@@ -289,7 +288,7 @@
       const sd = $('seg-ex-dia'), mm = $('ex-minis'); sd.replaceChildren(); mm.replaceChildren(); $('ex-nota').textContent = '';
       // días: los guardados en el archivo + lo que trae hoy el Excel (que manda si es el mismo día)
       const porDia = {}; for (const [f, d] of Object.entries(vista ? expVista : expDocs)) porDia[f] = d.rows || [];
-      if (!vista) { const act = {}; for (const r of data.exp_hora || []) if (r.fecha && r.personas) (act[r.fecha] = act[r.fecha] || []).push(r); for (const [f, rs] of Object.entries(act)) porDia[f] = mezclaEx(porDia[f] || [], rs); }
+      if (!vista) { const act = {}; for (const r of data.exp_hora || []) if (r.fecha && r.personas) (act[r.fecha] = act[r.fecha] || []).push(r); for (const [f, rs] of Object.entries(act)) porDia[f] = unirParejas(rs); }
       if (vista && exDiaVista !== vista) { exDiaVista = vista; if (porDia[vista]) exDia = vista; }
       const dias = Object.keys(porDia).filter((f) => porDia[f].length).sort().slice(-14);
       const fl = (f) => `${DIAS[(new Date(f + 'T12:00:00').getDay() + 6) % 7].slice(0, 3)} ${f.slice(8)}/${f.slice(5, 7)}`;
@@ -436,19 +435,19 @@
   let puedeEditar = false, lastCheck = null, errorFuente = null, conectado = false;
   const hace = (d) => { const m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'hace un momento' : m === 1 ? 'hace 1 min' : m < 60 ? `hace ${m} min` : d.toLocaleString('es-GT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
   function pintarSrc() {
-    const e = $('src'), viejo = lastCheck && Date.now() - lastCheck > 10 * 60000;
+    const e = $('src'), viejo = lastCheck && Date.now() - lastCheck > (P_.minutosRevision * 2 + 5) * 60000;
     e.hidden = !conectado; e.classList.toggle('warn', !!(errorFuente || viejo)); e.title = errorFuente || '';
-    e.textContent = errorFuente ? 'OneDrive · sin actualizar' : lastCheck ? `OneDrive · revisado ${hace(lastCheck)}` : 'OneDrive · esperando la primera lectura';
+    e.textContent = errorFuente ? 'Excel sin actualizar' + (lastCheck ? ` desde ${hace(lastCheck)}` : '') : lastCheck ? `Excel revisado a las ${lastCheck.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })} · ${hace(lastCheck)}` : 'Excel · esperando la primera lectura';
   }
   setInterval(pintarSrc, 30000);
   bS.addEventListener('click', async () => {
     if (!conectado) { location.href = '/api/microsoft'; return; }
-    bS.disabled = true; bSL.textContent = 'Leyendo OneDrive…';
-    try { const r = await Conexion.leerYa(); toast(r.cambio ? 'Listo: datos actualizados desde OneDrive.' : 'El Excel no ha cambiado desde la última actualización.'); }
+    bS.disabled = true; bSL.textContent = 'Leyendo el Excel…';
+    try { const r = await Conexion.leerYa(); toast(r.cambio ? 'Listo: datos actualizados.' : 'Ya estás viendo lo último que tiene el Excel.'); }
     catch (e) { toast(e.message, true); }
     finally { bS.disabled = false; pintarBotones(); }
   });
-  function pintarBotones() { bSL.textContent = conectado ? 'Actualizar desde OneDrive' : 'Conectar OneDrive'; }
+  function pintarBotones() { bSL.textContent = conectado ? 'Actualizar ahora' : 'Conectar OneDrive'; }
   $('btn-salir').addEventListener('click', () => Conexion.salir());
 
   // ---------- datos compartidos ----------
@@ -463,28 +462,61 @@
   }, 250); };
   const DIAS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const fLarga = (f) => { const d = new Date(f + 'T12:00:00'); return `${DIAS_L[d.getDay()]} ${f.slice(8)}/${f.slice(5, 7)}/${f.slice(0, 4)}`; };
+  // ---------- calendario ----------
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const cal = $('cal'), calBtn = $('cal-btn'); let calMes = null; // 'AAAA-MM'
+  const guardados = () => Object.keys(diasIdx).filter((f) => f < fechaOp()).sort();
+  // día guardado anterior (-1) o siguiente (1); después del último sigue "hoy en vivo" ('')
+  const vecino = (n) => { const g = guardados(); return n < 0 ? (vista ? g.filter((f) => f < vista) : g).pop() : vista ? g.find((f) => f > vista) || '' : undefined; };
+  const moverMes = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
   function pintarDias() {
-    const sel = $('f-dia'), hoy = fechaOp(), fs = Object.keys(diasIdx).filter((f) => f !== hoy).sort().reverse();
-    $('f-dia-w').hidden = !fs.length && !vista;
-    const cur = vista || '';
-    sel.replaceChildren(new Option('Hoy · en vivo', ''), ...fs.map((f) => new Option(fLarga(f), f)));
-    sel.value = cur;
+    $('cal-l').textContent = vista ? fLarga(vista) : 'Hoy · en vivo';
+    $('cal-ant').disabled = !vecino(-1); $('cal-sig').disabled = vecino(1) === undefined;
+    if (!cal.hidden) pintarCal();
   }
+  function pintarCal(enfocar) {
+    const hoy = fechaOp(), g = guardados(), tiene = new Set(g), ini = new Date(calMes + '-01T12:00:00'), hueco = (ini.getDay() + 6) % 7, n = new Date(+calMes.slice(0, 4), +calMes.slice(5), 0).getDate();
+    $('cal-mes').textContent = `${MESES[ini.getMonth()]} ${ini.getFullYear()}`;
+    $('cal-mes-ant').disabled = !g.length || calMes <= g[0].slice(0, 7); $('cal-mes-sig').disabled = calMes >= hoy.slice(0, 7);
+    const celdas = Array.from({ length: hueco }, () => document.createElement('span'));
+    for (let d = 1; d <= n; d++) {
+      const f = `${calMes}-${String(d).padStart(2, '0')}`, b = document.createElement('button'), esHoy = f === hoy, hay = tiene.has(f), on = vista ? f === vista : esHoy;
+      b.type = 'button'; b.textContent = d; b.disabled = !hay && !esHoy; b.className = (hay || esHoy ? 'hay' : '') + (esHoy ? ' hoy' : '') + (on ? ' on' : '');
+      b.setAttribute('aria-label', fLarga(f) + (esHoy ? ', hoy en vivo' : hay ? '' : ', sin datos')); if (on) b.setAttribute('aria-current', 'date');
+      b.addEventListener('click', () => { cerrarCal(true); verDia(esHoy ? '' : f); }); celdas.push(b);
+    }
+    $('cal-dias').replaceChildren(...celdas);
+    if (enfocar) (cal.querySelector('.on') || cal.querySelector('#cal-dias button:not(:disabled)') || $('cal-hoy')).focus();
+  }
+  function abrirCal() {
+    calMes = (vista || fechaOp()).slice(0, 7); cal.hidden = false; calBtn.setAttribute('aria-expanded', 'true');
+    const r = calBtn.getBoundingClientRect(); cal.style.top = r.bottom + window.scrollY + 8 + 'px'; cal.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - cal.offsetWidth - 8)) + 'px';
+    pintarCal(true);
+  }
+  function cerrarCal(foco) { if (cal.hidden) return; cal.hidden = true; calBtn.setAttribute('aria-expanded', 'false'); if (foco) calBtn.focus(); }
+  calBtn.addEventListener('click', () => cal.hidden ? abrirCal() : cerrarCal());
+  $('cal-ant').addEventListener('click', () => { const f = vecino(-1); if (f) verDia(f); });
+  $('cal-sig').addEventListener('click', () => { const f = vecino(1); if (f !== undefined) verDia(f); });
+  $('cal-mes-ant').addEventListener('click', () => { calMes = moverMes(calMes, -1); pintarCal(); });
+  $('cal-mes-sig').addEventListener('click', () => { calMes = moverMes(calMes, 1); pintarCal(); });
+  $('cal-hoy').addEventListener('click', () => { cerrarCal(true); verDia(''); });
+  document.addEventListener('pointerdown', (e) => { if (!cal.contains(e.target) && !calBtn.contains(e.target)) cerrarCal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarCal(true); });
+  window.addEventListener('resize', () => cerrarCal());
   async function verDia(f) {
     const w = $('f-dia-w');
-    if (!f) { vistaPend++; vista = null; vistaMeta = null; exDiaVista = null; exDia = null; w.classList.remove('on'); setLive(true, 'En vivo'); animateNext = true; schedule(); return; }
-    const tk = ++vistaPend, ix = diasIdx[f] || {}, docs = {};
+    if (!f) { vistaPend++; vista = null; vistaMeta = null; exDiaVista = null; exDia = null; w.classList.remove('on'); setLive(true, 'En vivo'); animateNext = true; pintarDias(); schedule(); return; }
+    const tk = ++vistaPend, docs = {}; let ix = {};
     $('upd').textContent = 'Cargando ' + fLarga(f) + '…';
     let exp = {};
-    try { const d = await Conexion.dia(f); for (const k of SECCIONES) if (d.datos[k]) docs[k] = { rows: d.datos[k] }; exp = d.expedicion; }
+    try { const d = await Conexion.dia(f); for (const k of SECCIONES) if (d.datos[k]) docs[k] = { rows: d.datos[k] }; exp = d.expedicion; ix = d.info; }
     catch (e) { console.warn('dia', e); }
     if (tk !== vistaPend) return;
     expVista = {}; for (const [x, rows] of Object.entries(exp)) expVista[x] = { rows };
-    if (!Object.keys(docs).length) { toast('No encontré lo guardado de ese día.'); $('f-dia').value = ''; verDia(''); return; }
+    if (!Object.keys(docs).length) { toast('No encontré lo guardado de ese día.'); verDia(''); return; }
     for (const k of Object.keys(diaDocs)) delete diaDocs[k]; Object.assign(diaDocs, docs);
-    vista = f; vistaMeta = ix; w.classList.add('on'); setLive(true, 'Guardado'); animateNext = true; schedule();
+    vista = f; vistaMeta = ix; w.classList.add('on'); setLive(true, 'Guardado'); animateNext = true; pintarDias(); schedule();
   }
-  $('f-dia').addEventListener('change', (e) => verDia(e.target.value));
   function setLive(on, label) { $('live').classList.toggle('off', !on); $('live-l').textContent = label; }
 
   // textos que dependen de parametros.js
@@ -499,7 +531,7 @@
     datos(r) {
       cambiar(datosDocs, r.datos ? Object.fromEntries(SECCIONES.map((k) => [k, { rows: r.datos[k] || [] }])) : {});
       cambiar(expDocs, Object.fromEntries(Object.entries(r.expedicion).map(([f, rows]) => [f, { rows }])));
-      cambiar(diasIdx, Object.fromEntries(r.dias.map((d) => [d.fecha, d])));
+      cambiar(diasIdx, Object.fromEntries(r.dias.map((f) => [f, true])));
       meta = r.estado; historial = r.historial; loaded = true;
       if (!r.datos) $('upd').textContent = 'Aún no hay ningún Excel cargado';
       pintarDias(); schedule();
@@ -507,7 +539,7 @@
     // llega en cada revisión, cambien o no los datos
     revision(v) {
       puedeEditar = v.rol === 'editor'; conectado = v.conectado; errorFuente = v.error; lastCheck = v.revisado ? new Date(v.revisado) : null;
-      btn.hidden = !puedeEditar; bS.hidden = !puedeEditar || !v.configurado; if (!bS.disabled) pintarBotones(); pintarSrc();
+      btn.hidden = !puedeEditar; bS.hidden = !v.configurado || (!conectado && !puedeEditar); if (!bS.disabled) pintarBotones(); pintarSrc();
       if (!vista) setLive(true, 'En vivo');
     },
     sinConexion() { if (!vista) setLive(false, 'Sin conexión'); },

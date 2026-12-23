@@ -37,5 +37,12 @@
     return { repos, cumplTurno, cumplDia, cumplHora, perd, hcDia, hcTurno, hcRes, hcGap, piso, tiendas, expDia, ent, ultimo };
   }
 
-  if (typeof module !== 'undefined') module.exports = { calc }; else window.calc = calc;
+  // Una fila por pareja y turno. Si la pareja está dos veces en el Excel, junta sus horas.
+  function unirParejas(filas) {
+    const m = new Map();
+    for (const r of filas) { const k = r.turno + '|' + r.usuario, o = m.get(k); m.set(k, o ? { ...r, horas: { ...o.horas, ...r.horas } } : r); }
+    return [...m.values()];
+  }
+
+  if (typeof module !== 'undefined') module.exports = { calc, unirParejas }; else Object.assign(window, { calc, unirParejas });
 })();

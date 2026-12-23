@@ -48,8 +48,18 @@ button { font: inherit; }
 .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .brand .mark { font-family: var(--display); font-weight: 800; font-size: 1.05rem; letter-spacing: .22em; color: var(--green); }
 .brand h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; line-height: 1; }
-.f-dia { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 3px 4px 3px 11px; font-weight: 700; color: #fff; }
-.f-dia select { appearance: none; -webkit-appearance: none; background: #fff; color: #0B2A5B; border: 0; border-radius: 999px; padding: 4px 26px 4px 11px; font: inherit; font-weight: 700; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230B2A5B' stroke-width='1.8'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+.f-dia { display: inline-flex; align-items: center; gap: 2px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 3px; font-weight: 700; color: #fff; }
+.f-dia button { border: 0; font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px; }
+.f-dia .cal-f { background: transparent; color: inherit; width: 28px; height: 26px; font-size: 19px; line-height: 1; } .f-dia .cal-f:hover:not(:disabled) { background: rgba(255,255,255,.2); } .f-dia .cal-f:disabled { opacity: .35; cursor: default; }
+.f-dia .cal-btn { display: inline-flex; align-items: center; gap: 7px; background: #fff; color: #0B2A5B; padding: 4px 12px; min-height: 26px; } .cal-btn svg { width: 14px; height: 14px; }
+.cal { position: absolute; z-index: 60; width: 292px; padding: 12px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 14px 40px -10px rgba(4,14,34,.55); font-size: 14px; }
+.cal button { font: inherit; border: 0; border-radius: 9px; background: transparent; color: inherit; cursor: pointer; min-height: 36px; } .cal button:disabled { cursor: default; color: var(--muted); opacity: .5; }
+.cal-top { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; text-align: center; } .cal-top button { font-size: 21px; } .cal-top b { font: 700 18px var(--display); }
+.cal-sem, .cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; } .cal-sem { color: var(--muted); font-size: 12px; padding: 6px 0 4px; }
+.cal .hay { font-weight: 700; background: color-mix(in srgb, var(--green) 26%, transparent); } .cal .hay:hover, .cal-top button:hover:not(:disabled) { background: color-mix(in srgb, var(--green) 48%, transparent); }
+.cal .hoy { box-shadow: inset 0 0 0 2px var(--green); } .cal .on, .cal .on:hover { background: var(--green); color: #0B2A5B; }
+.cal .cal-hoy { width: 100%; margin-top: 9px; font-weight: 700; border: 1px solid var(--line); }
+.cal button:focus-visible, .f-dia button:focus-visible { outline: 3px solid var(--sky); outline-offset: 1px; }
 .f-dia.on { background: #F2B53A; border-color: #F2B53A; color: #0B2A5B; }
 .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: rgba(255,255,255,.78); }
 .live { display: inline-flex; align-items: center; gap: 6px; background: rgba(122,193,67,.16); color: #CFF0B3; border: 1px solid rgba(122,193,67,.45); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
